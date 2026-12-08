@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&display=swap");
 :root {
-  --primary-green: #4d636f;
-  --secondary-green: #3a4b53;
+  --primary-green: #1d252c;
+  --secondary-green: #2b3640;
   --header-height: 6vh;
   --search-div-height: 5vh;
   --nav-footer-height: 7%;
@@ -49,7 +49,7 @@
   width: 100%;
   height: 100%;
   content: "";
-  background-color: #02b0a9;
+  background-color: #1d252c;
   left: 0;
   z-index: 1;
   top: 0;
@@ -108,7 +108,7 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .tax-modal .head {
   width: 100%;
-  background: #047780;
+  background: #0d9489;
   height: 39px;
   color: white;
   display: flex;
@@ -119,7 +119,7 @@ input[type="number"]::-webkit-outer-spin-button {
   padding: 0 10px;
 }
 .tax-modal .head:hover {
-  background: #036168;
+  background: #0b7a71;
 }
 
 .tax-modal .body {
@@ -241,7 +241,7 @@ textarea {
 .ant-layout-header,
 .ant-menu.ant-menu-dark .ant-menu-sub {
   line-height: 40.5px !important;
-  background: #047780 !important;
+  background: #1d252c !important;
 }
 .MuiToolbar-regular .MuiTablePagination-toolbar,
 .css-8nphli {
@@ -253,7 +253,7 @@ textarea {
   padding: 0 10px;
 }
 .header-icon:hover {
-  background-color: #1d4672;
+  background-color: #2e3a45;
 }
 .messenger-user {
   padding-left: 10% !important;
@@ -283,14 +283,14 @@ textarea {
 }
 /* Handle */
 *::-webkit-scrollbar-thumb {
-  background: #24518196 !important;
+  background: #1d252c66 !important;
   cursor: pointer;
   border-radius: 500px;
 }
 
 /* Handle on hover */
 *::-webkit-scrollbar-thumb:hover {
-  background: #187bd8 !important;
+  background: #0d9489 !important;
   cursor: pointer;
 }
 .ant-menu-horizontal {

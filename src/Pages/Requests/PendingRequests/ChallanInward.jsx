@@ -11,9 +11,6 @@ import {
   Typography,
 } from "antd";
 import FormTable from "../../../Components/FormTable";
-import TaxDetailCard from "../../../Components/TaxDetailCard";
-import axios from "axios";
-import showToast from "../../../Components/MyToast";
 import MySelect from "../../../Components/MySelect";
 import { CommonIcons } from "../../../Components/TableActions.jsx/TableActions";
 import { useSelector } from "react-redux";
@@ -24,8 +21,6 @@ function ChallanInward({ challanInward, setChallanInward, getRows }) {
   const [rows, setRows] = useState([]);
   const [submitLoading, setSubmitLoading] = useState(false);
   const [pageLoading, setPageLoading] = useState(false);
-
-  const [resetData, setResetData] = useState([]);
   const { locations: locationOptions } = useSelector((state) => state.login);
   // console.log("challanInward", challanInward);
   // console.log("getRows", getRows);
@@ -152,45 +147,53 @@ function ChallanInward({ challanInward, setChallanInward, getRows }) {
       ),
     },
   ];
-  const totalValues = [
-    { label: "Sub-Total value before Taxes", values: [19900] },
-    { label: "CGST", values: [19900] },
-    { label: "SGST", values: [19900] },
-    { label: "IGST", values: [19900] },
-    { label: "Total Tax", values: [19900] },
-    { label: "Net Amount", values: [19900] },
-  ];
-  const getDetails = async () => {
-    if (challanInward) {
+
+  const challanId = challanInward?.challan;
+  const jobworkId = challanInward?.jw;
+  const defaultLocation = locationOptions?.[0]?.value;
+
+  useEffect(() => {
+    if (!challanId) return;
+    // ignore responses that arrive after another challan has been opened
+    let cancelled = false;
+
+    const getDetails = async () => {
       setPageLoading(true);
       const { data } = await imsAxios.post(
         "/jwvendor/fetchPendingJWChallanRM",
-        challanInward
+        { challan: challanId, jw: jobworkId }
       );
+      if (cancelled) return;
       setPageLoading(false);
-      if (data.code == 200) {
-        let arr = data.response.data.map((row, index) => ({
-          id: index,
-          jwQty: row.jw_qty,
-          maxQty: row.jw_leftqty,
-          jwRate: row.jw_rate,
-          partKey: row.part_key,
-          jwValue:
-            +Number(row.jw_qty).toFixed(2) * +Number(row.jw_rate).toFixed(2),
-          partName: row.part_name,
-          partNo: row.part_no,
-          uom: row.uom,
-          location: locationOptions[0].value,
-          hsn: row.hsn,
-          remark: "",
-        }));
-        setRows(arr);
-        setResetData(arr);
+      if (data.code === 200) {
+        setRows(
+          data.response.data.map((row, index) => ({
+            id: index,
+            jwQty: row.jw_qty,
+            maxQty: row.jw_leftqty,
+            jwRate: row.jw_rate,
+            partKey: row.part_key,
+            jwValue:
+              +Number(row.jw_qty).toFixed(2) * +Number(row.jw_rate).toFixed(2),
+            partName: row.part_name,
+            partNo: row.part_no,
+            uom: row.uom,
+            location: defaultLocation,
+            hsn: row.hsn,
+            remark: "",
+          }))
+        );
       } else {
         toast.error(data.message.msg);
       }
-    }
-  };
+    };
+
+    getDetails();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [challanId, jobworkId, defaultLocation]);
 
   const inputHandler = (name, value, id) => {
     let arr = rows;
@@ -225,10 +228,10 @@ function ChallanInward({ challanInward, setChallanInward, getRows }) {
   };
   const submitHandler = async () => {
     let validationError = "";
-    rows.map((row) => {
-      if (row.inpQty === "" || row.inpQty == 0) {
+    rows.forEach((row) => {
+      if (row.inpQty === "" || row.inpQty === 0) {
         validationError = "qty";
-      } else if (row.jwRate === "" || row.jwRate == 0) {
+      } else if (row.jwRate === "" || row.jwRate === 0) {
       } else if (row.location === "") {
         validationError = "location";
       } else if (row.hsn === "") {
@@ -276,19 +279,12 @@ function ChallanInward({ challanInward, setChallanInward, getRows }) {
       }
     }
   };
-  const resetFunction = () => {
-    setRows(resetData);
-  };
+ 
   const removeRows = (id) => {
     let arr = rows;
-    arr = arr.filter((row) => row.id != id);
+    arr = arr.filter((row) => row.id !== id);
     setRows(arr);
   };
-  useEffect(() => {
-    if (challanInward) {
-      getDetails();
-    }
-  }, [challanInward]);
   console.log(locationOptions);
   return (
     <Drawer

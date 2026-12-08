@@ -1,13 +1,35 @@
 import { createTheme } from "@mui/material/styles";
 
+// Alwar IMS palette (matches Alwar-ims-frontend)
+export const alwar = {
+  brand: "#1d252c", // charcoal: sidebar, primary buttons
+  brand2: "#2b3640", // lighter charcoal for gradients
+  brandHover: "#2e3a45",
+  brandActive: "#12171c",
+  accent: "#0d9489", // teal: active states, links, focus
+  accentDark: "#0b7a71",
+  accentSoft: "#e6f6f4",
+  highlight: "#7fe0d4", // mint text/icons on charcoal
+  onBrand: "#eaf5f1",
+  bg: "#f4f7f5",
+  text: "#1f2a24",
+  muted: "#6b7570",
+  border: "#e6ebe8",
+};
+
 const theme = createTheme({
   palette: {
     mode: "light",
-    primary: { main: "#0d9488", dark: "#0f766e", light: "#2dd4bf", contrastText: "#fff" },
-    secondary: { main: "#475569" },
-    background: { default: "#f4f6f9", paper: "#ffffff" },
-    text: { primary: "#0f172a", secondary: "#64748b" },
-    divider: "#e2e8f0",
+    primary: {
+      main: alwar.accent,
+      dark: alwar.accentDark,
+      light: alwar.highlight,
+      contrastText: "#fff",
+    },
+    secondary: { main: alwar.brand2 },
+    background: { default: alwar.bg, paper: "#ffffff" },
+    text: { primary: alwar.text, secondary: alwar.muted },
+    divider: alwar.border,
   },
   shape: { borderRadius: 10 },
   typography: {
@@ -19,17 +41,24 @@ const theme = createTheme({
   },
   components: {
     MuiCssBaseline: {
-      styleOverrides: { body: { backgroundColor: "#f4f6f9" } },
+      styleOverrides: { body: { backgroundColor: alwar.bg } },
     },
     MuiButton: {
       defaultProps: { disableElevation: true },
-      styleOverrides: { root: { borderRadius: 8 } },
+      styleOverrides: {
+        root: { borderRadius: 8 },
+        containedPrimary: {
+          backgroundColor: alwar.brand,
+          "&:hover": { backgroundColor: alwar.brandHover },
+          "&:active": { backgroundColor: alwar.brandActive },
+        },
+      },
     },
     MuiTextField: { defaultProps: { size: "small", fullWidth: true } },
     MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
     MuiCard: {
       defaultProps: { variant: "outlined" },
-      styleOverrides: { root: { borderColor: "#e2e8f0" } },
+      styleOverrides: { root: { borderColor: alwar.border } },
     },
     MuiTooltip: { defaultProps: { arrow: true } },
   },

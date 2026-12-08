@@ -1,12 +1,10 @@
-import { Card, Col, Form, Row, Space, Typography } from "antd";
-import axios from "axios";
+import { Col, Form, Row, Space } from "antd";
 import React, { useState } from "react";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { downloadCSV } from "../../Components/exportToCSV";
 import MyDataTable from "../../Components/MyDataTable";
 import MySelect from "../../Components/MySelect";
-import showToast from "../../Components/MyToast";
 import SearchHeader from "../../Components/SearchHeader";
 import SummaryCard from "../../Components/SummaryCard";
 import { CommonIcons } from "../../Components/TableActions.jsx/TableActions";
@@ -16,7 +14,6 @@ import { imsAxios } from "../../axiosInterceptor";
 import MyAsyncSelect from "../../Components/MyAsyncSelect";
 function RmConsumptionReport() {
   document.title = "RM Location Query";
-  const [searchLoading, setSearchLoading] = useState(false);
   const [asyncOptions, setAsyncOptions] = useState([]);
   const [selectLoading, setSelectLoading] = useState(false);
   const [fetchLoading, setFetchLoading] = useState(false);
@@ -27,12 +24,6 @@ function RmConsumptionReport() {
     { title: "Cat Part Code" },
     // { title: "ClosingQty" },
   ]);
-  const [form] = Form.useForm();
-  useEffect(() => {
-    getLocations();
-  }, []);
-
-  const [pageLoading, setPageLoading] = useState(false);
 
   const { locations: locationOptions } = useSelector((state) => state.login);
   // console.log("locationOptions", locationOptions);
@@ -41,18 +32,19 @@ function RmConsumptionReport() {
     location: locationOptions[0]?.value,
   });
   const dispatch = useDispatch();
-  const getLocations = async () => {
-    // setPageLoading(true);
-    const { data } = await imsAxios.get("/jwvendor/fetchAllotedLocation");
-    // setPageLoading(false);
-    if (data.code == 200) {
-      let arr = data.data.map((row) => ({
-        text: row.text,
-        value: row.id,
-      }));
-      dispatch(setLocations(arr));
-    }
-  };
+  useEffect(() => {
+    const getLocations = async () => {
+      const { data } = await imsAxios.get("/jwvendor/fetchAllotedLocation");
+      if (data.code === 200) {
+        const arr = data.data.map((row) => ({
+          text: row.text,
+          value: row.id,
+        }));
+        dispatch(setLocations(arr));
+      }
+    };
+    getLocations();
+  }, [dispatch]);
   const getRows = async () => {
     setFetchLoading(true);
     searchObj.location = searchObj.location.value;
@@ -62,7 +54,6 @@ function RmConsumptionReport() {
     const { data } = response;
     if (data.code === 200) {
       const { data2 } = data.response;
-      const { data1 } = data.response;
       // console.log("data1", data1);
       // console.log("data2", data2);
 
@@ -196,7 +187,7 @@ function RmConsumptionReport() {
 
         <CommonIcons
           action="searchButton"
-          loading={searchLoading}
+          loading={fetchLoading}
           onClick={getRows}
         />
         <CommonIcons action="downloadButton" onClick={handleDownloadExcel} />

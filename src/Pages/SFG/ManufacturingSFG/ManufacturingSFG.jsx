@@ -1,14 +1,12 @@
 import { useState } from "react";
-import { Button, Card, Col, Drawer, Form, Input, Modal, Row } from "antd";
+import {  Card, Col, Drawer, Form, Input, Modal, Row } from "antd";
 import SearchHeader from "../../../Components/SearchHeader";
 import MyAsyncSelect from "../../../Components/MyAsyncSelect";
 import { CommonIcons } from "../../../Components/TableActions.jsx/TableActions";
-import { useSelector } from "react-redux";
 import MySelect from "../../../Components/MySelect";
 import FormTable from "../../../Components/FormTable";
 import { v4 } from "uuid";
 import { toast } from "react-toastify";
-import showToast from "../../../Components/MyToast";
 import { useEffect } from "react";
 import { imsAxios } from "../../../axiosInterceptor";
 
@@ -44,25 +42,8 @@ function ManufacturingSFG() {
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [submitLoading, setSubmitLoading] = useState(false);
 
-  const { locations: locationOptions } = useSelector((state) => state.login);
   let [form] = Form.useForm();
 
-  const getChallans = async () => {
-    setSelectLoading(true);
-    const { data } = await imsAxios.post("/jwvendor/getJWChallan", {
-      jobwork: headerOptions.jobwork,
-    });
-    setSelectLoading(false);
-    if (data.code === 200) {
-      let arr = data.data.map((row) => ({
-        value: row.id,
-        text: row.text,
-      }));
-      setChallans(arr);
-    } else {
-      setChallans([]);
-    }
-  };
   const getAsyncOptions = async (search, url) => {
     setSelectLoading(true);
     const { data } = await imsAxios.post(url, {
@@ -114,32 +95,8 @@ function ManufacturingSFG() {
     }
     setLoading(false);
   };
-  const getProductDetails = async () => {
-    // setSelectLoading(true);
-    const { data } = await imsAxios.post("/jwvendor/getJwSkuDetails", {
-      jw_id: headerOptions.jobwork,
-    });
-    if (data.code === 200) {
-      rows[0].sku = data.data.skuname;
-      rows[0].skuid = data.data.sku;
-      rows[0].pendingqty = data.data.pending_qty;
-      rows[0].orderqty = data.data.ord_qty;
-      rows[0].rate = data.data.rate;
-      rows[0].skuCode = data.data.skucode;
-    }
-    setSelectLoading(false);
-    console.log(data);
-  };
 
-  const getComponentDetails = async (value, id) => {
-    const { data } = await imsAxios.post(
-      "/jwvendor/getComponentDetailsByCode",
-      {
-        component_code: value.value,
-      }
-    );
-    return data;
-  };
+ 
   const inputHandler = async (name, value, id) => {
     setRows((curr) => {
       let obj = curr[0];
@@ -288,19 +245,7 @@ function ManufacturingSFG() {
     // console.log("rrrrrrrrrrrrr", arr);
     setBomListRows(arr);
   };
-  const addRows = () => {
-    const newRow = {
-      id: v4(),
-      remark: "",
-      // hsn: "",
-      unit: "",
-      component: "",
-      pick_location: locationOptions[0]?.value,
-      drop_location: locationOptions[0]?.value,
-      availableQty: "",
-    };
-    setRows((rows) => [...rows, newRow]);
-  };
+
   const columnsBOM = [
     {
       // headerName: (
@@ -353,8 +298,57 @@ function ManufacturingSFG() {
     setBomList(false);
   };
   useEffect(() => {
+    const jobwork = headerOptions.jobwork;
+    if (!jobwork) {
+      setChallans([]);
+      return;
+    }
+    // ignore responses that arrive after the jobwork has changed again
+    let cancelled = false;
+
+    const getChallans = async () => {
+      setSelectLoading(true);
+      const { data } = await imsAxios.post("/jwvendor/getJWChallan", {
+        jobwork,
+      });
+      if (cancelled) return;
+      setSelectLoading(false);
+      if (data.code === 200) {
+        setChallans(
+          data.data.map((row) => ({ value: row.id, text: row.text }))
+        );
+      } else {
+        setChallans([]);
+      }
+    };
+
+    const getProductDetails = async () => {
+      const { data } = await imsAxios.post("/jwvendor/getJwSkuDetails", {
+        jw_id: jobwork,
+      });
+      if (cancelled) return;
+      if (data.code === 200) {
+        setRows((curr) => [
+          {
+            ...curr[0],
+            sku: data.data.skuname,
+            skuid: data.data.sku,
+            pendingqty: data.data.pending_qty,
+            orderqty: data.data.ord_qty,
+            rate: data.data.rate,
+            skuCode: data.data.skucode,
+          },
+        ]);
+      }
+      setSelectLoading(false);
+    };
+
     getChallans();
     getProductDetails();
+
+    return () => {
+      cancelled = true;
+    };
   }, [headerOptions.jobwork]);
 
   return (

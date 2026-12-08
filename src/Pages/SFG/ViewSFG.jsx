@@ -5,15 +5,9 @@ import { Col, Input, Row, Space, Button } from "antd";
 import MySelect from "../../Components/MySelect";
 import MyDatePicker from "../../Components/MyDatePicker";
 import MyDataTable from "../../Components/MyDataTable";
-import axios from "axios";
-import { GridActionsCellItem } from "@mui/x-data-grid";
 import { CommonIcons } from "../../Components/TableActions.jsx/TableActions";
 import { downloadCSV } from "../../Components/exportToCSV";
-import MyAsyncSelect from "../../Components/MyAsyncSelect";
 import { toast } from "react-toastify";
-import printFunction, {
-  downloadFunction,
-} from "../../Components/printFunction";
 import { imsAxios } from "../../axiosInterceptor";
 
 const ViewSFG = () => {
@@ -22,47 +16,11 @@ const ViewSFG = () => {
 
   const [searchInput, setSearchInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [asyncOptions, setAsyncOptions] = useState([]);
   const [rows, setRows] = useState([]);
-  const [showView, setShowView] = useState(false);
 
-  const printwocompleted = async (row) => {
-    try {
-      setLoading("fetch");
-      const response = await imsAxios.post(
-        "/createwo/print_wo_completed_list",
-        {
-          transaction: row.transactionId,
-        }
-      );
-      const { data } = response;
-      printFunction(response.data.data.buffer.data);
-      toast.success(data.message);
-    } catch (error) {
-      console.log("some error occured while fetching rows", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+ 
 
-  const downloadwocompleted = async (row) => {
-    try {
-      setLoading("fetch");
-      const response = await imsAxios.post(
-        "/createwo/print_wo_completed_list",
-        {
-          transaction: row.transactionId,
-        }
-      );
-      const { data } = response;
-      downloadFunction(response.data.data.buffer.data);
-      toast.success(data.message);
-    } catch (error) {
-      console.log("some error occured while fetching rows", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  
   const downloadCol = () => {
     downloadCSV(rows, columns, "VR01 Report");
   };

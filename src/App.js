@@ -4,7 +4,6 @@ import {
   Routes,
   useNavigate,
   useLocation,
-  Link,
   useSearchParams,
 } from "react-router-dom";
 import Rout from "./Routes/Routes";
@@ -14,7 +13,6 @@ import "buffer";
 import {
   logout,
   setNotifications,
-  setFavourites,
   setTestPages,
   setLocations,
   setUser,
@@ -25,8 +23,7 @@ import Notifications from "./Components/Notifications";
 import AppShell from "./Components/Shell/AppShell";
 import ContentPasteSearchIcon from "@mui/icons-material/ContentPasteSearch";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
-import showToast from "./Components/MyToast";
-import { toast, ToastContainer } from "react-toastify";
+import {  ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { imsAxios } from "./axiosInterceptor";
 import {
@@ -35,24 +32,20 @@ import {
 } from "./utils/financialYear";
 
 const App = () => {
-  const { user, notifications, currentLinks } = useSelector(
+  const { user, notifications } = useSelector(
     (state) => state.login
   );
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [showSideBar, setShowSideBar] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
-  const [showMessageDrawer, setShowMessageDrawer] = useState(false);
   const [showMessageNotifications, setShowMessageNotifications] =
     useState(false);
   const [newNotification, setNewNotification] = useState(null);
-  const [favLoading, setFavLoading] = useState(false);
   const { pathname } = useLocation();
-  const [internalLinks, setInternalLinks] = useState([]);
   const [testToggleLoading, setTestToggleLoading] = useState(false);
   const [testPage, setTestPage] = useState(false);
   const notificationsRef = useRef();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const logoutHandler = async () => {
     try {
       if (user?.token) {
@@ -61,7 +54,7 @@ const App = () => {
         );
       }
     } catch (error) {
-      console.log("logout api failed", error);
+      // logout API failure is non-blocking; local logout still proceeds
     } finally {
       dispatch(logout());
     }
@@ -71,51 +64,9 @@ const App = () => {
     arr = arr.filter((not) => not.ID !== id);
     dispatch(setNotifications(arr));
   };
-  const handleFavPages = async (status) => {
-    let favs = user.favPages;
 
-    if (!status) {
-      setFavLoading(true);
-      const { data } = await imsAxios.post("/backend/favouritePages", {
-        pageUrl: pathname,
-        source: "react",
-      });
-      setFavLoading(false);
-      if (data.code === 200) {
-        favs = JSON.parse(data.data);
-      } else {
-        toast.error(data.message.msg);
-      }
-    } else {
-      let page_id = favs.filter((f) => f.url === pathname)[0].page_id;
-      setFavLoading(true);
-      const { data } = await imsAxios.post("/backend/removeFavouritePages", {
-        page_id,
-      });
-      setFavLoading(false);
-      if (data.code === 200) {
-        let fav = JSON.parse(data.data);
-        favs = fav;
-      } else {
-        toast.error(data.message.msg);
-      }
-    }
-    dispatch(setFavourites(favs));
-  };
-  socket.on("connect", () => {
-    console.log("WebSocket connected!!");
-  });
-
-  socket.on("connect_error", (error) => {
-    console.error("Connection error:", error);
-  });
-
-  socket.on("disconnect", (reason) => {
-    console.log("WebSocket disconnected:", reason);
-  });
   const handleChangePageStatus = (value) => {
     let status = value ? "TEST" : "LIVE";
-    // console.log(value);
     socket.emit("setPageStatus", {
       page: pathname,
       status: status,
@@ -128,7 +79,7 @@ const App = () => {
     const { data } = await imsAxios.get("/jwvendor/fetchAllotedLocation");
     // setPageLoading(false);
 
-    if (data.code == 200) {
+    if (data.code === 200) {
       let arr = data.data.map((row) => ({
         text: row.text,
         value: row.id,
@@ -154,11 +105,7 @@ const App = () => {
     if (Notification.permission === "default") {
       Notification.requestPermission();
     }
-    document.addEventListener("keyup", (e) => {
-      if (e.key === "Escape") {
-        setShowSideBar(false);
-      }
-    });
+   
     var getTokenFromUrl = searchParams.get("token");
     if (getTokenFromUrl) {
       var payload = decodeJwt(getTokenFromUrl);
@@ -176,7 +123,6 @@ const App = () => {
           mobileConfirmed: "C",
           passwordChanged: "C",
           phone: payload.crn_mobile,
-          token: getTokenFromUrl,
           userName: payload.user_name,
         })
       );
@@ -190,7 +136,6 @@ const App = () => {
           mobileConfirmed: "C",
           passwordChanged: "C",
           phone: payload.crn_mobile,
-          token: getTokenFromUrl,
           userName: payload.user_name,
         })
       );
@@ -200,6 +145,8 @@ const App = () => {
       socket.emit("fetch_notifications", { source: "react" });
     }
     getLocations();
+    // run once on mount only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -219,7 +166,6 @@ const App = () => {
       // getting new notification
       getLocations();
       socket.on("socket_receive_notification", (data) => {
-        console.log("new notifications file recieved");
         if (data.type === "message") {
           let arr = notificationsRef.current.filter(
             (not) => not.conversationId !== data.conversationId
@@ -254,7 +200,6 @@ const App = () => {
       // getting all notifications
       socket.on("all-notifications", (data) => {
         let arr = data.data;
-        console.log("allnotifications", arr);
         arr = arr.map((row) => {
           return {
             ...row,
@@ -268,7 +213,6 @@ const App = () => {
       });
       // event for starting detail
       socket.on("download_start_detail", (data) => {
-        console.log("start details arrived");
         if (data.title && data.details) {
           let arr = notificationsRef.current;
           arr = [data, ...arr];
@@ -278,7 +222,6 @@ const App = () => {
       // getting percentages
       socket.on("getting-loading-percentage", (data) => {
         let arr = notificationsRef.current;
-        console.log("percentage", data);
         if (
           arr.filter((row) => row.notificationId === data.notificationId)[0]
         ) {
@@ -312,7 +255,6 @@ const App = () => {
         for (const property in data) {
           if (property.includes("/")) {
             if (data[property] === "TEST") {
-              console.log("open");
               let obj = { url: property, status: data[property] };
               arr = [obj, ...arr];
             }
@@ -321,9 +263,8 @@ const App = () => {
             }
           }
         }
-        console.log("recieved status", arr);
         dispatch(setTestPages(arr));
-        pages.map((page) => {
+        pages.forEach((page) => {
           if (page.url === pathname) {
             setTestPage(true);
           } else {
@@ -332,9 +273,10 @@ const App = () => {
         });
       });
     }
+    // socket listeners are (re)registered only when the user changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
   useEffect(() => {
-    setShowSideBar(false);
     setShowMessageNotifications(false);
     setShowNotifications(false);
   }, [navigate]);
@@ -343,7 +285,6 @@ const App = () => {
   }, [notifications]);
   useEffect(() => {
     if (newNotification?.type) {
-      console.log("new notification arrived");
       if (Notification.permission === "default") {
         Notification.requestPermission(function (permission) {
           if (permission === "default") {
@@ -369,16 +310,12 @@ const App = () => {
   }, [newNotification]);
   useEffect(() => {
     if (showMessageNotifications) {
-      {
-        setShowNotifications(false);
-      }
+      setShowNotifications(false);
     }
   }, [showMessageNotifications]);
   useEffect(() => {
     if (showNotifications) {
-      {
-        setShowMessageNotifications(false);
-      }
+      setShowMessageNotifications(false);
     }
   }, [showNotifications]);
   useEffect(() => {
@@ -390,11 +327,8 @@ const App = () => {
         setTestPage(false);
       }
     }
-  }, [navigate, user]);
-  useEffect(() => {
-    setInternalLinks(currentLinks);
-  }, [currentLinks]);
-  const options = [{ label: "A-21 [BRMSC012]", value: "BRMSC012" }];
+  }, [pathname, user]);
+
   const sessionOptions = getFinancialYearSessionOptions(2022);
     const handleSelectSession = (value) => {
     dispatch(setSession(value));

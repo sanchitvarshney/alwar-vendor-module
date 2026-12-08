@@ -1,18 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import FormTable from "../../Components/FormTable";
-import { Button, Input, Modal } from "antd";
+import { Input, Modal } from "antd";
 import { v4 } from "uuid";
 import { toast } from "react-toastify";
 import MyAsyncSelect from "../../Components/MyAsyncSelect";
-import MySelect from "../../Components/MySelect";
-import { AiOutlineMinusSquare, AiOutlinePlusSquare } from "react-icons/ai";
-import { useSelector } from "react-redux";
-import { Footer } from "@adobe/react-spectrum";
 import NavFooter from "../../Components/NavFooter";
 import { CommonIcons } from "../../Components/TableActions.jsx/TableActions";
 import { imsAxios } from "../../axiosInterceptor";
 function RmRejection() {
-  const { locations: locationOptions } = useSelector((state) => state.login);
   const [rows, setRows] = useState([
     {
       id: v4(),
@@ -23,8 +18,6 @@ function RmRejection() {
       qty: "",
     },
   ]);
-  // console.log("locationOptions", locationOptions);
-  const [availQty, setAvailQty] = useState("");
   const [selectLoading, setSelectLoading] = useState(false);
   const [asyncOptions, setAsyncOptions] = useState([]);
   //   const addRows = () => {
@@ -83,22 +76,6 @@ function RmRejection() {
       rows[0].uom = data.data.unit;
     }
     return data;
-  };
-  const getAsyncOptions = async (search, url) => {
-    setSelectLoading(true);
-    const { data } = await imsAxios.post(url, {
-      search: search,
-    });
-    setSelectLoading(false);
-    if (data[0]) {
-      let arr = data.map((row) => ({
-        value: row.id,
-        text: row.text,
-      }));
-      setAsyncOptions(arr);
-    } else {
-      setAsyncOptions([]);
-    }
   };
   const inputHandler = async (name, value, id) => {
     let arr = rows;
@@ -213,31 +190,6 @@ function RmRejection() {
     }
     setSelectLoading(false);
   };
-  const getDetails = async (c, l) => {
-    // console.log("c", c.value);
-    // console.log("l", l);
-    // setPageLoading(true);
-    const { data } = await imsAxios.post("/jwtransfer/getStock", {
-      component: c.value,
-      pick_location: l,
-    });
-    rows[0].availableQty = "";
-    if (data.code === 200) {
-      // console.log("data", data);
-      rows[0].availableQty = data.data.calculated_qty;
-      // availQty = data.data.location_qty;
-      setAvailQty(data.data.calculated_qty);
-      // console.log("data.data.location_qty- >>", data.data.location_qty);
-    }
-  };
-  useEffect(() => {
-    // console.log("availQty", availQty);
-    if (availQty) {
-      // console.log("availQty inside avail Qty", availQty);
-      setAvailQty(availQty);
-      // rows[0].availableQty = availQty;
-    }
-  }, [availQty]);
   const getComponentByNameAndNo = async (search) => {
     const response = await imsAxios.post("/backend/getComponentByNameAndNo", {
       search,
@@ -254,14 +206,6 @@ function RmRejection() {
       setAsyncOptions([]);
     }
   };
-  useEffect(() => {
-    // console.log("rows?.pick_location", rows);
-    if (rows[0]?.component && rows[0]?.pick_location) {
-      // console.log("rows[0]?.pick_location", rows[0]?.pick_location);
-      // console.log("rows[0]?.component", rows[0]?.component);
-      getDetails(rows[0].component, rows[0].pick_location);
-    }
-  }, [rows[0]?.component, rows[0]?.pick_location]);
 
   const columns = [
     {

@@ -8,19 +8,22 @@ import "./index.css";
 import { ConfigProvider } from "antd";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
-import muiTheme from "./theme";
+import muiTheme, { alwar } from "./theme";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 const theme = {
   token: {
-    colorPrimary: "#04b0a8",
-    colorInfo: "#04b0a8",
-    colorSuccess: "#04b0a8",
+    colorPrimary: alwar.accent,
+    colorInfo: alwar.accent,
+    colorSuccess: alwar.accent,
     fontSizeHeading5: 16,
   },
   components: {
+    // primary buttons are charcoal, like Alwar IMS
     Button: {
-      // colorText: "rgba(255, 255, 255, 0.88)",
+      colorPrimary: alwar.brand,
+      colorPrimaryHover: alwar.brandHover,
+      colorPrimaryActive: alwar.brandActive,
     },
     Divider: {
       verticalMarginInline: 4,
@@ -56,7 +59,7 @@ const theme = {
       margin: 4,
     },
     Tooltip: {
-      colorBgSpotlight: "rgb(4, 176, 168)",
+      colorBgSpotlight: alwar.brand,
     },
     Card: {
       headerFontSizeSM: 16,

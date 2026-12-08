@@ -1,5 +1,4 @@
-import { Card, Col, Form, Row, Space, Typography } from "antd";
-import axios from "axios";
+import { Col, Form, Row, Space } from "antd";
 import React, { useState } from "react";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -7,7 +6,6 @@ import { downloadCSV } from "../../Components/exportToCSV";
 import MyAsyncSelect from "../../Components/MyAsyncSelect";
 import MyDataTable from "../../Components/MyDataTable";
 import MySelect from "../../Components/MySelect";
-import showToast from "../../Components/MyToast";
 import SearchHeader from "../../Components/SearchHeader";
 import SummaryCard from "../../Components/SummaryCard";
 import { CommonIcons } from "../../Components/TableActions.jsx/TableActions";
@@ -16,10 +14,8 @@ import { toast } from "react-toastify";
 import { imsAxios } from "../../axiosInterceptor";
 import useApi from "../../hooks/useApi";
 import { getComponentOptions } from "../../api/general";
-import { convertSelectOptions } from "../../utils/general";
 function RMStockReport() {
   document.title = "RM Location Query";
-  const [searchLoading, setSearchLoading] = useState(false);
   const [asyncOptions, setAsyncOptions] = useState([]);
   const [fetchLoading, setFetchLoading] = useState(false);
   const [rows, setRows] = useState([]);
@@ -28,9 +24,6 @@ function RMStockReport() {
     { title: "Part Code" },
     { title: "ClosingQty" },
   ]);
-  useEffect(() => {
-    getLocations();
-  }, []);
 
   const { executeFun, loading } = useApi();
 
@@ -41,18 +34,19 @@ function RMStockReport() {
     location: locationOptions[0]?.value,
   });
   const dispatch = useDispatch();
-  const getLocations = async () => {
-    // setPageLoading(true);
-    const { data } = await imsAxios.get("/jwvendor/fetchAllotedLocation");
-    // setPageLoading(false);
-    if (data.code == 200) {
-      let arr = data.data.map((row) => ({
-        text: row.text,
-        value: row.id,
-      }));
-      dispatch(setLocations(arr));
-    }
-  };
+  useEffect(() => {
+    const getLocations = async () => {
+      const { data } = await imsAxios.get("/jwvendor/fetchAllotedLocation");
+      if (data.code === 200) {
+        const arr = data.data.map((row) => ({
+          text: row.text,
+          value: row.id,
+        }));
+        dispatch(setLocations(arr));
+      }
+    };
+    getLocations();
+  }, [dispatch]);
   const getRows = async () => {
     setFetchLoading(true);
     // console.log("searchObj", searchObj);
@@ -63,7 +57,6 @@ function RMStockReport() {
     const { data } = response;
     if (data.code === 200) {
       const { data2 } = data.response;
-      const { data1 } = data.response;
       // console.log("data1", data1);
       // console.log("data2", data2);
 
@@ -193,7 +186,7 @@ function RMStockReport() {
         </div>
         <CommonIcons
           action="searchButton"
-          loading={searchLoading}
+          loading={fetchLoading}
           onClick={getRows}
         />
         <CommonIcons action="downloadButton" onClick={handleDownloadExcel} />

@@ -1,14 +1,11 @@
 import React, { useEffect, useState } from "react";
-import MyDataTable from "../../../Components/MyDataTable";
 import FormTable from "../../../Components/FormTable";
-import { Button, Input, Modal } from "antd";
+import {  Input, Modal } from "antd";
 import { v4 } from "uuid";
 import { toast } from "react-toastify";
 import MyAsyncSelect from "../../../Components/MyAsyncSelect";
 import MySelect from "../../../Components/MySelect";
-import { AiOutlineMinusSquare, AiOutlinePlusSquare } from "react-icons/ai";
 import { useSelector } from "react-redux";
-import { Footer } from "@adobe/react-spectrum";
 import NavFooter from "../../../Components/NavFooter";
 import { CommonIcons } from "../../../Components/TableActions.jsx/TableActions";
 import { imsAxios } from "../../../axiosInterceptor";
@@ -36,7 +33,6 @@ function TransferRequest() {
     },
   ]);
   // console.log("locationOptions", locationOptions);
-  const [availQty, setAvailQty] = useState("");
   const [selectLoading, setSelectLoading] = useState(false);
   const [asyncOptions, setAsyncOptions] = useState([]);
   //   const addRows = () => {
@@ -57,19 +53,7 @@ function TransferRequest() {
     arr = arr.filter((row) => row.id !== id);
     setRows(arr);
   };
-  const addRows = () => {
-    const newRow = {
-      id: v4(),
-      remark: "",
-      // hsn: "",
-      unit: "",
-      component: "",
-      pick_location: locationOptions[0]?.value,
-      drop_location: locationOptions[0]?.value,
-      availableQty: "",
-    };
-    setRows((rows) => [...rows, newRow]);
-  };
+
   //   const inputHandler = async (name, value, id) => {
   //         console.log(name, value, id);
   //         let arr = rows;
@@ -108,22 +92,7 @@ function TransferRequest() {
       setAsyncOptions([]);
     }
   };
-  const getAsyncOptions = async (search, url) => {
-    setSelectLoading(true);
-    const { data } = await imsAxios.post(url, {
-      search: search,
-    });
-    setSelectLoading(false);
-    if (data[0]) {
-      let arr = data.map((row) => ({
-        value: row.id,
-        text: row.text,
-      }));
-      setAsyncOptions(arr);
-    } else {
-      setAsyncOptions([]);
-    }
-  };
+
   const inputHandler = async (name, value, id) => {
     let arr = rows;
     if (name === "component") {
@@ -191,7 +160,6 @@ function TransferRequest() {
         pick_location: "",
         drop_location: "",
         availableQty: "",
-        remark: "",
         qty: "",
       },
     ]);
@@ -237,40 +205,34 @@ function TransferRequest() {
     }
     setSelectLoading(false);
   };
-  const getDetails = async (c, l) => {
-    // console.log("c", c.value);
-    // console.log("l", l);
-    // setPageLoading(true);
-    const { data } = await imsAxios.post("/jwtransfer/getStock", {
-      component: c.value,
-      pick_location: l,
-    });
-    rows[0].availableQty = "";
-    if (data.code === 200) {
-      // console.log("data", data);
-      rows[0].availableQty = data.data.calculated_qty;
-      // availQty = data.data.location_qty;
-      setAvailQty(data.data.calculated_qty);
-      // console.log("data.data.location_qty- >>", data.data.location_qty);
-    }
-  };
-  useEffect(() => {
-    // console.log("availQty", availQty);
-    if (availQty) {
-      // console.log("availQty inside avail Qty", availQty);
-      setAvailQty(availQty);
-      // rows[0].availableQty = availQty;
-    }
-  }, [availQty]);
+  const componentId = rows[0]?.component?.value;
+  const pickLocation = rows[0]?.pick_location;
 
   useEffect(() => {
-    // console.log("rows?.pick_location", rows);
-    if (rows[0]?.component && rows[0]?.pick_location) {
-      // console.log("rows[0]?.pick_location", rows[0]?.pick_location);
-      // console.log("rows[0]?.component", rows[0]?.component);
-      getDetails(rows[0].component, rows[0].pick_location);
-    }
-  }, [rows[0]?.component, rows[0]?.pick_location]);
+    if (!componentId || !pickLocation) return;
+    // ignore responses that arrive after the selection has changed again
+    let cancelled = false;
+
+    const getDetails = async () => {
+      const { data } = await imsAxios.post("/jwtransfer/getStock", {
+        component: componentId,
+        pick_location: pickLocation,
+      });
+      if (cancelled) return;
+      const availableQty = data.code === 200 ? data.data.calculated_qty : "";
+      setRows((curr) =>
+        curr.map((row, index) =>
+          index === 0 ? { ...row, availableQty } : row
+        )
+      );
+    };
+
+    getDetails();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [componentId, pickLocation]);
 
   const columns = [
     {

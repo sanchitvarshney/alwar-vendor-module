@@ -29,6 +29,7 @@ import MenuOpenIcon from "@mui/icons-material/MenuOpen";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import LogoutIcon from "@mui/icons-material/Logout";
 import Logo from "../Logo";
+import { alwar } from "../../theme";
 
 const WIDTH = 248;
 const MINI = 68;
@@ -63,8 +64,8 @@ export default function AppShell({
     <Box
       sx={{
         height: "100%",
-        bgcolor: "#0f172a",
-        color: "#cbd5e1",
+        background: `linear-gradient(180deg, ${alwar.brand2} 0%, ${alwar.brand} 60%)`,
+        color: alwar.onBrand,
         display: "flex",
         flexDirection: "column",
       }}
@@ -73,8 +74,12 @@ export default function AppShell({
         <Logo />
         {!collapsed && (
           <Box>
-            <Typography sx={{ color: "#fff", fontWeight: 700, lineHeight: 1.1 }}>IMS</Typography>
-            <Typography sx={{ fontSize: 11, color: "#94a3b8" }}>Vendor Portal</Typography>
+            <Typography sx={{ color: "#fff", fontWeight: 700, lineHeight: 1.1 }}>
+              IMS (Alwar)
+            </Typography>
+            <Typography sx={{ fontSize: 11, color: alwar.onBrand, opacity: 0.7 }}>
+              Vendor Portal
+            </Typography>
           </Box>
         )}
       </Box>
@@ -112,7 +117,7 @@ export default function AppShell({
         })}
       </List>
       {!collapsed && (
-        <Typography sx={{ px: 2, pb: 2, fontSize: 11, color: "#64748b" }}>
+        <Typography sx={{ px: 2, pb: 2, fontSize: 11, color: alwar.onBrand, opacity: 0.5 }}>
           MSCorpres Automation Pvt. Ltd.
         </Typography>
       )}

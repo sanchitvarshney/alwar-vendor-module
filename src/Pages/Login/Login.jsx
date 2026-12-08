@@ -18,6 +18,7 @@ import {
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import Logo from "../../Components/Logo";
+import { alwar } from "../../theme";
 
 const Login = () => {
   document.title = "IMS Login";
@@ -48,7 +49,7 @@ const Login = () => {
     if (message?.length > 0 && user) {
       navigate("/jobwork-analysis");
     }
-  }, [user]);
+  }, [user, message, navigate]);
 
   return (
     <Box sx={{ minHeight: "100vh", display: "flex" }}>
@@ -59,29 +60,36 @@ const Login = () => {
           flexDirection: "column",
           justifyContent: "space-between",
           p: 6,
-          color: "#fff",
-          background: "linear-gradient(145deg,#0f172a 0%,#115e59 100%)",
+          color: alwar.onBrand,
+          background: `linear-gradient(155deg, ${alwar.brand2} 0%, ${alwar.brand} 70%)`,
         }}
       >
         <Stack direction="row" spacing={1.5} alignItems="center">
           <Logo />
-          <Typography variant="h6" color="inherit">
-            IMS Vendor Portal
-          </Typography>
+          <Box>
+            <Typography variant="h6" color="#fff" lineHeight={1.2}>
+              IMS (Alwar)
+            </Typography>
+            <Typography variant="caption" sx={{ opacity: 0.7 }}>
+              Vendor Portal
+            </Typography>
+          </Box>
         </Stack>
         <Box>
-          <Typography variant="h3" fontWeight={700} gutterBottom>
+          <Typography variant="h3" fontWeight={700} color="#fff" gutterBottom>
             Stay in sync with
             <br />
-            your job work stock.
+            <Box component="span" sx={{ color: alwar.highlight }}>
+              your job work stock.
+            </Box>
           </Typography>
-          <Typography sx={{ color: "#99f6e4", maxWidth: 420 }}>
+          <Typography sx={{ opacity: 0.8, maxWidth: 420 }}>
             Track job work orders, component consumption and inventory movement in one place.
           </Typography>
         </Box>
-        <Typography variant="caption" sx={{ color: "#94a3b8" }}>
+        <Typography variant="caption" sx={{ opacity: 0.7 }}>
           Performance &amp; security by{" "}
-          <Link href="https://www.mscorpres.com" sx={{ color: "#5eead4" }}>
+          <Link href="https://www.mscorpres.com" sx={{ color: alwar.highlight }}>
             MSCorpres Automation Pvt. Ltd.
           </Link>
         </Typography>
@@ -95,14 +103,26 @@ const Login = () => {
           justifyContent: "center",
           p: 2,
           bgcolor: "background.default",
+          backgroundImage:
+            "radial-gradient(circle at 12% 18%, rgba(13,148,137,0.10) 0, transparent 40%), radial-gradient(circle at 88% 82%, rgba(32,54,36,0.10) 0, transparent 42%)",
         }}
       >
-        <Paper variant="outlined" sx={{ width: "100%", maxWidth: 420, p: { xs: 3, sm: 4 } }}>
+        <Paper
+          variant="outlined"
+          sx={{
+            width: "100%",
+            maxWidth: 420,
+            p: { xs: 3, sm: 4 },
+            borderRadius: "20px",
+            borderColor: alwar.border,
+            boxShadow: "0 24px 60px -24px rgba(16,40,30,0.35), 0 2px 6px rgba(16,40,30,0.06)",
+          }}
+        >
           <Typography variant="h5" gutterBottom>
             Welcome back
           </Typography>
           <Typography color="text.secondary" mb={3}>
-            Sign in to continue to IMS
+            Sign in to continue to IMS (Alwar)
           </Typography>
           <form onSubmit={handleSubmit} autoComplete="off">
             <Stack spacing={2.5}>
@@ -127,7 +147,13 @@ const Login = () => {
                   ),
                 }}
               />
-              <Button type="submit" variant="contained" size="large" disabled={loading}>
+              <Button
+                type="submit"
+                variant="contained"
+                size="large"
+                disabled={loading}
+                sx={{ height: 46, borderRadius: "10px" }}
+              >
                 {loading ? <CircularProgress size={22} color="inherit" /> : "Sign in"}
               </Button>
             </Stack>

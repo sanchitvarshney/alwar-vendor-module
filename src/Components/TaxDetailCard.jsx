@@ -42,14 +42,14 @@ function TaxDetailCard({ totalValues, loading }) {
                   style={{
                     fontSize: window.innerWidth > 1600 ? "0.9rem" : "0.7rem",
                     fontWeight:
-                      totalValues?.indexOf(row) == totalValues.length - 1 &&
+                      totalValues?.indexOf(row) === totalValues.length - 1 &&
                       600,
                   }}
                 >
                   {row.label}
                 </Col>
                 <Col span={6} className="right">
-                  {row.sign?.toString() == "" ? (
+                  {row.sign?.toString() === "" ? (
                     ""
                   ) : (
                     <span
@@ -57,7 +57,7 @@ function TaxDetailCard({ totalValues, loading }) {
                         fontSize:
                           window.innerWidth > 1600 ? "0.9rem" : "0.7rem",
                         fontWeight:
-                          totalValues?.indexOf(row) == totalValues.length - 1 &&
+                          totalValues?.indexOf(row) === totalValues.length - 1 &&
                           600,
                       }}
                     >
@@ -68,7 +68,7 @@ function TaxDetailCard({ totalValues, loading }) {
                     style={{
                       fontSize: window.innerWidth > 1600 ? "0.9rem" : "0.7rem",
                       fontWeight:
-                        totalValues?.indexOf(row) == totalValues.length - 1 &&
+                        totalValues?.indexOf(row) === totalValues.length - 1 &&
                         600,
                     }}
                   >

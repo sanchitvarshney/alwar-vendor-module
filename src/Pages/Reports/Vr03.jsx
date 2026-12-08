@@ -1,107 +1,23 @@
-import { useState, useEffect } from "react";
-import { Col, Input, Row, Space, Button } from "antd";
+import { useState } from "react";
+import { Col,Row, Space, Button } from "antd";
 import MySelect from "../../Components/MySelect";
 import MyDatePicker from "../../Components/MyDatePicker";
 import MyDataTable from "../../Components/MyDataTable";
-import axios from "axios";
-import { GridActionsCellItem } from "@mui/x-data-grid";
 import { CommonIcons } from "../../Components/TableActions.jsx/TableActions";
 import { downloadCSV } from "../../Components/exportToCSV";
-import MyAsyncSelect from "../../Components/MyAsyncSelect";
 import { toast } from "react-toastify";
-import printFunction, {
-  downloadFunction,
-} from "../../Components/printFunction";
+
 import { imsAxios } from "../../axiosInterceptor";
 
 const Vr03 = () => {
   document.title = "RM Consumption";
   const [wise, setWise] = useState("create_date");
-  const actionColumn = {
-    headerName: "",
-    field: "actions",
-    width: 10,
-    type: "actions",
-    getActions: ({ row }) => [
-      <GridActionsCellItem
-        showInMenu
-        // disabled={loading}
-        onClick={() => {
-          setShowView({
-            woId: row.transactionId,
-            subjectId: row.bomid,
-            sku: row.productId,
-          });
-        }}
-        label="View"
-      />,
-      // <GridActionsCellItem
-      //   showInMenu
-      //   // disabled={loading}
-      //   onClick={() => {
-      //     downloadwocompleted(row);
-      //   }}
-      //   label="Re Open"
-      // />,
-      <GridActionsCellItem
-        showInMenu
-        // disabled={loading}
-        onClick={() => printwocompleted(row)}
-        label="Print"
-      />,
-      <GridActionsCellItem
-        showInMenu
-        // disabled={loading}
-        onClick={() => {
-          downloadwocompleted(row);
-        }}
-        label="Download"
-      />,
-    ],
-  };
+
   const [searchInput, setSearchInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [asyncOptions, setAsyncOptions] = useState([]);
   const [rows, setRows] = useState([]);
-  const [showView, setShowView] = useState(false);
 
-  const printwocompleted = async (row) => {
-    try {
-      setLoading("fetch");
-      const response = await imsAxios.post(
-        "/createwo/print_wo_completed_list",
-        {
-          transaction: row.transactionId,
-        }
-      );
-      const { data } = response;
-      printFunction(response.data.data.buffer.data);
-      toast.success(data.message);
-    } catch (error) {
-      console.log("some error occured while fetching rows", error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  const downloadwocompleted = async (row) => {
-    try {
-      setLoading("fetch");
-      const response = await imsAxios.post(
-        "/createwo/print_wo_completed_list",
-        {
-          transaction: row.transactionId,
-        }
-      );
-      const { data } = response;
-      downloadFunction(response.data.data.buffer.data);
-      toast.success(data.message);
-    } catch (error) {
-      console.log("some error occured while fetching rows", error);
-    } finally {
-      setLoading(false);
-    }
-  };
   const downloadCol = () => {
     downloadCSV(rows, columns, "VR01 Report");
   };
@@ -114,7 +30,6 @@ const Vr03 = () => {
         data: searchInput,
       });
       const { data } = response;
-      console.log(data);
       if (data.code === 200) {
         const arr = data.data.map((row, index) => ({
           id: index + 1,
